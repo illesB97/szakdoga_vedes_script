@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0d1b2a">
+<title>Védés – előadásszöveg</title>
+<style>
+  :root{
+    --bg:#0d1b2a;
+    --card:#16273a;
+    --text:#f1f5f9;
+    --muted:#7e93ac;
+    --accent:#e0a14a;
+    --accent-dim:#c77e2c;
+    --line:#27384d;
+    --fs: 25px;            /* állítható betűméret */
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+    font-family:Georgia,'Times New Roman',serif;overscroll-behavior:none;}
+  body{display:flex;flex-direction:column;height:100dvh;}
+
+  /* felső sáv */
+  header{flex:0 0 auto;display:flex;align-items:center;gap:10px;
+    padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);}
+  .badge{font-family:'Helvetica Neue',Arial,sans-serif;font-weight:700;
+    font-size:13px;letter-spacing:.12em;color:var(--accent);
+    background:rgba(224,161,74,.12);border:1px solid rgba(224,161,74,.35);
+    border-radius:999px;padding:4px 12px;white-space:nowrap;}
+  .title{font-family:'Helvetica Neue',Arial,sans-serif;font-size:12px;
+    color:var(--muted);line-height:1.3;overflow:hidden;text-overflow:ellipsis;
+    white-space:nowrap;flex:1;}
+  .fontbtns{display:flex;gap:6px;margin-left:auto;}
+  .fontbtns button{font-family:'Helvetica Neue',Arial,sans-serif;font-weight:700;
+    background:var(--card);color:var(--text);border:1px solid var(--line);
+    border-radius:8px;width:34px;height:34px;font-size:16px;cursor:pointer;}
+
+  /* haladásjelző */
+  .progress{flex:0 0 auto;height:4px;background:var(--line);width:100%;}
+  .progress > span{display:block;height:100%;background:var(--accent);
+    width:0;transition:width .25s ease;}
+
+  /* tartalom */
+  main{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding:22px 20px 28px;}
+  .slidehead{display:flex;align-items:baseline;gap:12px;margin-bottom:18px;
+    padding-bottom:14px;border-bottom:1px solid var(--line);}
+  .num{font-family:'Helvetica Neue',Arial,sans-serif;font-weight:800;
+    font-size:40px;line-height:1;color:var(--accent);}
+  .kicker{font-family:'Helvetica Neue',Arial,sans-serif;font-weight:700;
+    font-size:17px;letter-spacing:.02em;color:var(--text);}
+  .qa-tag{font-family:'Helvetica Neue',Arial,sans-serif;font-weight:700;
+    font-size:12px;letter-spacing:.1em;color:var(--accent-dim);
+    text-transform:uppercase;margin-bottom:6px;}
+  .body p{font-size:var(--fs);line-height:1.62;margin:0 0 1em;font-weight:400;}
+  .body p:last-child{margin-bottom:0;}
+  .body strong{color:var(--accent);font-weight:700;}
+  .body code{font-family:'SF Mono',Menlo,Consolas,monospace;font-size:.82em;
+    background:rgba(255,255,255,.07);padding:1px 6px;border-radius:5px;color:#bcd3ee;}
+  .body ul{margin:0 0 1em;padding-left:1.1em;}
+  .body li{font-size:var(--fs);line-height:1.55;margin:0 0 .55em;}
+  .body li::marker{color:var(--accent-dim);}
+
+  /* alsó navigáció */
+  nav{flex:0 0 auto;display:flex;align-items:stretch;gap:10px;
+    padding:12px 14px;border-top:1px solid var(--line);background:var(--bg);
+    padding-bottom:calc(12px + env(safe-area-inset-bottom));}
+  nav button{flex:1;font-family:'Helvetica Neue',Arial,sans-serif;font-weight:700;
+    font-size:18px;border:none;border-radius:14px;padding:16px 8px;cursor:pointer;
+    transition:opacity .15s,transform .06s;}
+  nav button:active{transform:scale(.97);}
+  .prev{background:var(--card);color:var(--text);border:1px solid var(--line);}
+  .next{background:var(--accent);color:#1a1208;}
+  nav button:disabled{opacity:.35;}
+  .counter{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;min-width:74px;font-family:'Helvetica Neue',Arial,sans-serif;}
+  .counter .big{font-size:20px;font-weight:800;}
+  .counter .small{font-size:11px;color:var(--muted);letter-spacing:.05em;}
+
+  /* szekcióváltó (Diák / Kérdések) */
+  .seg{display:flex;gap:6px;}
+  .seg button{font-family:'Helvetica Neue',Arial,sans-serif;font-weight:700;
+    font-size:12px;letter-spacing:.04em;background:var(--card);color:var(--muted);
+    border:1px solid var(--line);border-radius:8px;padding:6px 11px;cursor:pointer;}
+  .seg button.active{color:#1a1208;background:var(--accent);border-color:var(--accent);}
+</style>
+</head>
+<body>
+  <header>
+    <span class="badge" id="modeBadge">DIÁK</span>
+    <div class="seg">
+      <button id="segSlides" class="active">Diák</button>
+      <button id="segQa">Kérdések</button>
+    </div>
+    <div class="fontbtns">
+      <button id="fMinus" aria-label="Kisebb betű">A−</button>
+      <button id="fPlus" aria-label="Nagyobb betű">A+</button>
+    </div>
+  </header>
+
+  <div class="progress"><span id="bar"></span></div>
+
+  <main id="main"></main>
+
+  <nav>
+    <button class="prev" id="prev">← Előző</button>
+    <div class="counter"><span class="big" id="cNow">1</span><span class="small" id="cTot">/ 20</span></div>
+    <button class="next" id="next">Tovább →</button>
+  </nav>
+
+<script>
+/* ---------- TARTALOM ---------- */
+const SLIDES = [
+ {n:"1", k:"Címlap", h:[
+   "Tisztelt Bizottság, kedves jelenlévők! Ballai Illés vagyok, programtervező informatikus szakos hallgató. A szakdolgozatom címe „Hibrid adatfeldolgozás okosotthon szoftverkörnyezetben”, témavezetőm Balla Tamás tanársegéd úr. A következő mintegy tizenkét percben bemutatom a dolgozat célját, a megvalósított rendszert és a mérési eredményeket."]},
+ {n:"2", k:"Tartalom", h:[
+   "Az előadás hat részből áll. Először a célkitűzést és a kutatási kérdéseket ismertetem, majd a választott technológiát és architektúrát. Ezt követi a program tényleges működése, utána a mérési eredmények, végül az összegzés és a következtetések. A bemutatót az opponensi kérdésekre adott válaszokkal zárom."]},
+ {n:"3", k:"A téma aktualitása", h:[
+   "Az okosotthon-rendszerek egyre szélesebb körben terjednek. Egy átlagos, okosotthon-rendszerrel felszerelt lakásban ma már egy tucat vagy annál is több szenzor működik egyszerre, amelyek másodpercenként akár több száz adatsort is előállítanak.",
+   "A probléma forrása az, hogy ezek az adatok nem egységesek. Vannak köztük jól strukturált törzsadatok, vannak idősoros szenzormérések, és vannak eseményalapú adatok. Ez a három, egymástól nagyon eltérő jellegű adattípus egyetlen adatbázistípussal nem kezelhető egységesen hatékonyan. Az alapgondolatom tehát az volt, hogy ha az adatkezelési struktúra igazodik az adatok természetéhez, akkor a feldolgozás gyorsabb, az adatok jobban visszakereshetők, és elemzésre is alkalmasabb formában tárolódnak."]},
+ {n:"4", k:"Kutatási kérdések", h:[
+   "Ebből három kutatási kérdést fogalmaztam meg. Az első a <strong>hatékonyság</strong>: hogyan valósítható meg az adatok hatékonyabb feldolgozása és tárolása relációs és nem-relációs hibrid struktúrával. A második az <strong>adatstruktúra</strong>: milyen adatbázis-struktúrák teszik kezelhetőbbé a heterogén IoT-adatokat. A harmadik az <strong>adatfeldolgozási potenciál</strong>: hogyan alakítsuk ki a tárolást úgy, hogy az adatok későbbi elemzésre, akár prediktív feldolgozásra is alkalmasak legyenek."]},
+ {n:"5", k:"A dolgozat célja", h:[
+   "A cél tehát az volt, hogy megvizsgáljam a relációs és a nem-relációs adatbázisok tulajdonságait, majd ezt a tudást felhasználva egy működő kísérleti rendszert építsek, amely a kétféle modellt ötvözi. Ezen a rendszeren összehasonlító mérést végeztem, és a három kutatási kérdést nem elméletben, hanem valós, mért adatokon válaszoltam meg."]},
+ {n:"6", k:"Technológiai stack", h:[
+   "A rendszer Python 3.12 nyelven készült. A kommunikációért a Mosquitto MQTT broker felel, ehhez a paho-mqtt könyvtárat használtam. A relációs oldalt PostgreSQL, a dokumentumorientált oldalt MongoDB adja. A visszaolvasást egy FastAPI-alapú REST API és egy beépített dashboard biztosítja. Az infrastruktúrát – a brokert és a két adatbázist – Docker Compose-szal futtatom, így a környezet bárhol reprodukálható."]},
+ {n:"7", k:"Rendszerarchitektúra", h:[
+   "Nézzük az architektúrát. A lánc legalján a szimulátor áll, amely valódi hardver hiányában négy szenzorprofil adatait állítja elő, és JSON formátumban publikálja az MQTT brokernek. A broker a publish-subscribe modell szerint továbbítja az üzeneteket a backendnek. A backend a fő feldolgozóegység: fogadja az üzeneteket, validálja őket, felismeri az eseményeket, majd egy útválasztó dönti el, hová kerüljön az adat. A strukturált klímaadat PostgreSQL-be, a rugalmasabb szerkezetű mozgás- és levegőminőségi adat MongoDB-be kerül. A tetején a REST API és a dashboard biztosítja a hozzáférést."]},
+ {n:"8", k:"Adatok osztályozása", h:[
+   "Az osztályozás eszköztípus alapján történik. A klímaszenzor adatainak fix, előre ismert szerkezete van – hőmérséklet és páratartalom –, ezek jól illeszkednek relációs táblákba, ahol SQL-aggregációk hatékonyan futtathatók. A mozgás- és levegőminőségi szenzorok adatainak szerkezete viszont eszköztípusonként eltér és rugalmasabb, ezért ezek dokumentumtárolóba kerülnek. Fontos, hogy a tárolási mód futásidőben is váltható a REST API-n keresztül – erre a mérésnél lesz szükség."]},
+ {n:"9", k:"Feldolgozási pipeline", h:[
+   "A feldolgozás hét lépésből áll. A szimulátor generálja az adatot, MQTT-n publikálja, a backend validálja a kötelező mezőket, majd a <code>detect_events</code> függvény küszöbérték-alapú szabályokkal eseményeket ismer fel. Ezután az útválasztó eldönti a tárolási célt, megtörténik a mentés a megfelelő adatbázisba, végül minden üzenet feldolgozási idejét és metaadatait egy CSV-fájlba naplózom. Ez a naplózás adja az összehasonlító elemzés alapját."]},
+ {n:"10", k:"Eseményfelismerés", h:[
+   "Az eseményfelismerés egyszerű, szabályalapú logika. Klímaszenzornál például huszonöt fok felett magas hőmérséklet, hatvan százalék felett magas páratartalom esemény keletkezik. Mozgásérzékelőnél a mozgás ténye, levegőminőségnél a magas szén-dioxid- vagy porkoncentráció vált ki eseményt. A felismert események bekerülnek a feldolgozott rekordba, és a relációs oldalon külön táblába is mentődnek."]},
+ {n:"11", k:"Tárolási réteg", h:[
+   "Itt látható a kétféle modell egymás mellett. A PostgreSQL oldalon normalizált, fix sémájú rekordok: külön a mérések, külön az események táblája. Ennek előnye az SQL-aggregáció, az eseménytípus szerinti lekérdezés és a táblák összekapcsolhatósága. A MongoDB oldalon minden összetartozó adat egyetlen dokumentumban marad – a mérés, az eseménylista, a fogadás időpontja és a teljes nyers üzenet is. Ennek előnye a rugalmas séma: ha új mező jelenik meg, nem kell az egész struktúrát módosítani."]},
+ {n:"12", k:"A rendszer működés közben (1)", h:[
+   "A következő két dián a rendszer tényleges működése látható. A szimulátor négy szenzorprofilra generál JSON-üzeneteket, minden üzenet tartalmazza az eszközazonosítót, a típust, a helyiséget, az időbélyeget és a szenzortípustól függő payloadot."]},
+ {n:"13", k:"A rendszer működés közben (2)", h:[
+   "A backend oldalon nyomon követhető két üzenet teljes feldolgozása, két különböző útválasztási döntéssel: egy mozgásérzékelő üzenet a MongoDB-be, egy klímaüzenet a PostgreSQL-be kerül. Ez jól mutatja, hogy ugyanaz a feldolgozási lánc kétféle tárolási logikát szolgál ki."]},
+ {n:"14", k:"Mérési módszertan és eredmények", h:[
+   "Most a mérésekre térek. Amit mértem, az a feldolgozási latencia: a backend belső munkájának ideje az üzenet fogadásától a sikeres adatbázis-mentésig. Két módot hasonlítottam össze: a hibridet, és a mongo-only módot, ahol minden adat a MongoDB-be kerül. A mérés előtt mindkét esetben kiürítettem az adatbázisokat, hogy a két sorozat ne keveredjen.",
+   "Az eredmények: közel harmincezer rekordot dolgozott fel a rendszer, mindkét módban száz százalékos sikerességgel, egyetlen hiba nélkül. A leglényegesebb megfigyelés, hogy a két mód mediánja közötti különbség mindössze 2,3 milliszekundum – a tipikus feldolgozás gyakorlatilag egyenértékű."]},
+ {n:"15", k:"Átlag és medián", h:[
+   "Itt egy fontos statisztikai pontra hívnám fel a figyelmet. Átlagban a hibrid mód jelentősen rosszabbnak tűnik – ötvenhat milliszekundum a tizennégy és féllel szemben. Ez azonban félrevezető. A hibrid mód MongoDB-oldalán mért, harmincezer milliszekundumos hidegindítási kiugró érték önmagában felhúzza az átlagot. A medián – vagyis a tipikus eset – ezzel szemben szinte azonos a két módban. Ezért a teljesítmény megítélésénél a mediánra támaszkodtam, nem az átlagra."]},
+ {n:"16", k:"Medián eszköztípusonként", h:[
+   "Eszköztípusonként lebontva: a mozgás- és levegőminőségi szenzornál a két mód mediánja gyakorlatilag azonos, a különbség egy milliszekundum alatti. A klímaszenzornál a mongo-only mód mediánja valamivel gyorsabb – de ezt a relációs előnyök elvesztése árán éri el. Vagyis a gyorsaságért cserébe elveszítjük az SQL-aggregációkat és az események strukturált lekérdezhetőségét."]},
+ {n:"17", k:"Kutatási kérdések megválaszolása", h:[
+   "Összefoglalva a kutatási kérdéseket. A hatékonyság kérdésére: a hibrid megközelítés hibamentes, és a mediánkülönbség elhanyagolható. Az adatstruktúra kérdésére: a hibrid struktúra illeszkedik az adatok heterogenitásához, a mongo-only viszont feláldozza a relációs előnyöket. Az adatfeldolgozási potenciál kérdésére: a relációs eseménytábla közvetlenül elemezhető, a Mongo-dokumentumok pedig a teljes kontextust megőrzik, így gépi tanulási feldolgozásra is alkalmasak."]},
+ {n:"18", k:"Hipotézisek értékelése", h:[
+   "Az eredeti hipotézisem az volt, hogy a hibrid megoldás hatékonyabb és rugalmasabb, mint egyetlen adatbázistípus. A mérés ezt pontosította: a hibrid nem feltétlenül gyorsabb, de strukturálisan gazdagabb és elemzési szempontból rugalmasabb. A valódi hozzáadott érték nem a nyers sebesség, hanem az, hogy minden adattípus a természetének megfelelő tárolóba kerül."]},
+ {n:"19", k:"Korlátok és továbbfejlesztés", h:[
+   "A rendszer kísérleti jellegű, ezért vannak korlátai: szimulált adatokkal dolgozik, a sémát kézzel kell létrehozni, nincs hitelesítés, és a mérés alacsony terhelésű, lokális gépen készült. Továbbfejlesztési irányként egy háromágú hibrid modellt látok érdemesnek: PostgreSQL az eseményeknek, egy idősoros adatbázis – például InfluxDB – a méréseknek, és MongoDB a rugalmas dokumentumoknak."]},
+ {n:"20", k:"Záró gondolat", h:[
+   "Összességében a dolgozat egy teljes adatfeldolgozási láncot valósít meg a szimulált szenzoradattól a tartós tárolásig és a visszaolvasásig, és méréssel igazolja, hogy a hibrid megközelítés valódi értéke nem a sebességben, hanem az adatok megfelelő kezelésében és későbbi felhasználhatóságában rejlik. Köszönöm a figyelmet, és állok a kérdések rendelkezésére."]},
+];
+
+const QA = [
+ {tag:"1. opponensi kérdés", k:"Backend feldolgozó réteg skálázása", h:[
+   "<strong>Szűk keresztmetszet:</strong> a <code>consumer.py</code> egy szálon, sorosan dolgoz fel és ment.",
+   "<strong>Megoldás:</strong>",
+   "<ul><li><strong>Üzenetsor</strong> (Kafka / RabbitMQ) a fogadás és feldolgozás közé → leválasztja a terhelést.</li><li><strong>Több párhuzamos consumer-példány</strong> → vízszintes skálázás. Az MQTT 5.0 shared subscription is támogatja.</li><li><strong>Kötegelt írás + kapcsolat-pool</strong> → megszünteti az adatbázis-oldali szűkületet és a hidegindítási kiugrásokat.</li><li><strong>Particionálás / sharding</strong> a PostgreSQL és MongoDB oldalon.</li></ul>"]},
+ {tag:"2. opponensi kérdés", k:"Idősoros adatbázis a klímaadatokhoz", h:[
+   "<strong>Előnyök:</strong>",
+   "<ul><li>Idő szerinti lekérdezések (időablak, átlag, trend) beépített, gyors függvényekkel – nem kézi SQL.</li><li>Nagy tömegű mérés gyors írása.</li><li>Automatikus adat-öregítés → olcsóbb archiválás (friss adat finoman, régi aggregáltan).</li></ul>",
+   "<strong>Új kihívások:</strong>",
+   "<ul><li>Harmadik adatbázis = nagyobb komplexitás (több kapcsolat, konfiguráció, karbantartás).</li><li>A REST API-nak háromféle tárolóból kell egységesen kiszolgálnia.</li><li>Tárolók közti konzisztencia és adatkapcsolás (esemény ↔ mérés összekötése).</li></ul>",
+   "→ Ez a dolgozatban említett <strong>háromágú hibrid modell</strong>."]},
+ {tag:"Kiegészítő kérdés", k:"Hogyan dönti el a rendszer a tárolási célt?", h:[
+   "A <code>decide_storage_target()</code> <strong>két tényező</strong> alapján dönt: a tárolási mód (<code>storage_mode</code>: hybrid vagy mongo_only, futásidőben váltható) és az eszköztípus (<code>device_type</code>).",
+   "<strong>Logika:</strong>",
+   "<ul><li><code>mongo_only</code> → minden a MongoDB-be.</li><li><code>hybrid</code> → <code>climate_sensor</code> a PostgreSQL-be; <code>motion_sensor</code> és <code>air_quality_sensor</code> a MongoDB-be.</li></ul>",
+   "<strong>Elv:</strong> a fix szerkezetű adat (klíma) relációs táblába, a rugalmas szerkezetű (mozgás, levegő) dokumentumtárolóba. Determinisztikus szabály, nem tartalomelemzés."]},
+];
+
+/* ---------- ÁLLAPOT ---------- */
+let mode = 'slides';   // 'slides' | 'qa'
+let i = 0;
+const main = document.getElementById('main');
+const bar = document.getElementById('bar');
+const cNow = document.getElementById('cNow');
+const cTot = document.getElementById('cTot');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const modeBadge = document.getElementById('modeBadge');
+
+function data(){ return mode==='slides' ? SLIDES : QA; }
+
+function render(){
+  const d = data()[i];
+  let head = '';
+  if(mode==='slides'){
+    head = `<div class="slidehead"><span class="num">${d.n}</span><span class="kicker">${d.k}</span></div>`;
+  } else {
+    head = `<div class="qa-tag">${d.tag}</div><div class="slidehead"><span class="kicker">${d.k}</span></div>`;
+  }
+  main.innerHTML = head + '<div class="body">' + d.h.map(x=> x.startsWith('<ul')? x : `<p>${x}</p>`).join('') + '</div>';
+  main.scrollTop = 0;
+
+  const tot = data().length;
+  cNow.textContent = (i+1);
+  cTot.textContent = '/ ' + tot;
+  bar.style.width = ((i+1)/tot*100) + '%';
+  prevBtn.disabled = (i===0);
+  nextBtn.textContent = (i===tot-1) ? (mode==='slides' ? 'Kérdések →' : 'Vége') : 'Tovább →';
+  nextBtn.disabled = (mode==='qa' && i===tot-1);
+  modeBadge.textContent = mode==='slides' ? 'DIÁK' : 'KÉRDÉSEK';
+}
+
+function go(step){
+  const tot = data().length;
+  if(i+step < 0) return;
+  if(i+step >= tot){
+    // diák végén ugrás a kérdésekre
+    if(mode==='slides'){ setMode('qa'); return; }
+    return;
+  }
+  i += step; render();
+}
+
+function setMode(m){
+  mode = m; i = 0;
+  document.getElementById('segSlides').classList.toggle('active', m==='slides');
+  document.getElementById('segQa').classList.toggle('active', m==='qa');
+  render();
+}
+
+/* ---------- ESEMÉNYEK ---------- */
+prevBtn.onclick = ()=>go(-1);
+nextBtn.onclick = ()=>go(1);
+document.getElementById('segSlides').onclick = ()=>setMode('slides');
+document.getElementById('segQa').onclick = ()=>setMode('qa');
+
+/* betűméret */
+const root = document.documentElement;
+function setFs(px){ px=Math.max(16,Math.min(40,px)); root.style.setProperty('--fs', px+'px'); }
+let fs = 25;
+document.getElementById('fPlus').onclick = ()=>{ fs+=2; setFs(fs); };
+document.getElementById('fMinus').onclick = ()=>{ fs-=2; setFs(fs); };
+
+/* billentyű (ha mégis gépről néznéd) */
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight'||e.key===' ') go(1);
+  if(e.key==='ArrowLeft') go(-1);
+});
+
+/* koppintás a lap két szélén = lapozás (kényelmes egy kézzel) */
+main.addEventListener('click', e=>{
+  const w = window.innerWidth;
+  if(e.clientX > w*0.78) go(1);
+  else if(e.clientX < w*0.22) go(-1);
+});
+
+/* képernyő ébren tartása */
+let wl=null;
+async function keepAwake(){
+  try{ if('wakeLock' in navigator){ wl = await navigator.wakeLock.request('screen'); } }catch(_){}
+}
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') keepAwake(); });
+keepAwake();
+
+render();
+</script>
+</body>
+</html>
